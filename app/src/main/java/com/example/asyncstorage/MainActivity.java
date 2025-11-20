@@ -1,4 +1,4 @@
-package com.example.asyncstoragedojo;
+package com.example.asyncstorage;
 
 import android.content.Context;
 import android.os.Bundle;
@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -32,6 +33,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
     Button btnCalendarPicker;
     Button btnGetData;
+    TextView txtResults;
     public static String selectedDate;
     private static final String TAG = "MainActivity";
     @Override
@@ -44,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        txtResults = findViewById(R.id.txtResults);
         btnCalendarPicker = findViewById(R.id.pickDate);
 
         btnCalendarPicker.setOnClickListener(v -> {
@@ -94,21 +98,27 @@ public class MainActivity extends AppCompatActivity {
             String jsonResponse = response.toString();
             handler.post(() -> {
                 Toast.makeText(this, finalResultMessage, Toast.LENGTH_LONG).show();
+
                 if (!jsonResponse.isEmpty()) {
                     try {
                         HydroData hydroData = parseHydroData(jsonResponse);
+
                         StringBuilder myString = new StringBuilder();
-                        myString.append("Parsed Station Name: " + hydroData.station.name + "\n");
-                        myString.append("Number of observations: " + hydroData.observations.size()+ "\n");
+                        myString.append("Station: ").append(hydroData.station.name).append("\n");
+                        myString.append("Total observations: ").append(hydroData.observations.size()).append("\n\n");
+
                         for (Observation obs : hydroData.observations) {
-                            myString.append("Observation water level: " + obs.waterLevel+ "\n");
+                            myString.append("Time: ").append(obs.observationTimeUtc).append("\n");
+                            myString.append("Water Level: ").append(obs.waterLevel).append("\n");
+                            myString.append("Temperature: ").append(obs.waterTemperature).append("\n\n");
                         }
+
+                        // ⬇⬇ Display results on screen
+                        txtResults.setText(myString.toString());
+
+                        // Save file
                         writeFileOnInternalStorage(this, "data.txt", myString.toString());
-                        Log.d(TAG, "Parsed Station Name: " + hydroData.station.name);
-                        Log.d(TAG, "Number of observations: " + hydroData.observations.size());
-                        if (!hydroData.observations.isEmpty()) {
-                            Log.d(TAG, "First observation water level: " + hydroData.observations.get(0).waterLevel);
-                        }
+
                     } catch (JSONException e) {
                         Log.e(TAG, "JSON Parsing error", e);
                         Toast.makeText(this, "Failed to parse data", Toast.LENGTH_SHORT).show();

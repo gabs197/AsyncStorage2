@@ -1,4 +1,4 @@
-package com.example.asyncstoragedojo;
+package com.example.asyncstorage;
 
 public class Observation {
     public final String observationTimeUtc;

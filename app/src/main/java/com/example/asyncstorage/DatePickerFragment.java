@@ -1,8 +1,7 @@
-
-package com.example.asyncstoragedojo;
+package com.example.asyncstorage;
 import static android.app.PendingIntent.getActivity;
 
-import static com.example.asyncstoragedojo.MainActivity.selectedDate;
+import static com.example.asyncstorage.MainActivity.selectedDate;
 
 import android.app.DatePickerDialog;
 import android.app.Dialog;
